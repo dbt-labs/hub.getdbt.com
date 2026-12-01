@@ -1,0 +1,118 @@
+<%
+  op = operation['op']
+  base_url = openapi_spec['servers'].first['url']
+  full_url = base_url + operation['example_path']
+  params = op['parameters'] || []
+  ok = op['responses']['200']
+  schema = ok['content']['application/json']['schema']
+  fields = openapi_properties(schema)
+
+  dbt_utils = config[:package_index]['dbt-labs/dbt_utils']
+  example = case op['operationId']
+            when 'listPackages' then %w[dbt-labs/dbt_utils dbt-labs/codegen fivetran/fivetran_utils fivetran/fivetran_log] & config[:package_index].keys
+            when 'getPackage' then dbt_utils.to_h.merge('versions' => { dbt_utils.latest => dbt_utils.versions[dbt_utils.latest].to_h })
+            end
+  example_note = op['operationId'] == 'listPackages' ? "#{example.size} of #{config[:package_index].size} packages." : 'Trimmed to the latest version.'
+
+  snippets = {
+    'curl' => "curl #{full_url}",
+    'Python' => "import requests\n\nresponse = requests.get(\"#{full_url}\")\nresponse.raise_for_status()\ndata = response.json()",
+    'JavaScript' => "const response = await fetch(\"#{full_url}\");\nconst data = await response.json();"
+  }
+
+%>
+<header class="header">
+  <%= partial "nav" %>
+</header>
+
+<main class="main api-docs api-docs-wide">
+  <%= partial 'api/sidebar', locals: { current: operation['slug'] } %>
+
+  <article class="api-content api-split">
+    <div class="api-split-main">
+    <p class="api-eyebrow"><%= (op['tags'] || []).first %></p>
+    <h1 class="api-title"><%= op['summary'] %></h1>
+    <p><%= openapi_md(op['description']) %></p>
+
+    <div class="api-urlbar api-endpoint">
+      <span class="api-badge api-badge-<%= operation['method'].downcase %>"><%= operation['method'] %></span>
+      <code><%= base_url %><%= ERB::Util.html_escape(operation['path']).gsub(/\{(\w+)\}/) { "<span class=\"api-path-param\">{#{$1}}</span>" } %></code>
+      <button type="button" class="api-copy" data-copy="<%= base_url + operation['path'] %>" aria-label="Copy endpoint">Copy</button>
+    </div>
+
+    <h2 class="api-h2">Request</h2>
+    <% if params.any? %>
+      <h3 class="api-h3">Path parameters</h3>
+      <% if op['operationId'] == 'getPackage' %>
+        <div class="api-callout">Not sure of a package's namespace or name? <a href="/api/list-packages/">List all packages</a> returns every package as <code>namespace/package</code>.</div>
+      <% end %>
+      <%= partial 'api/fields', locals: { fields: params.map { |p| [p['name'], p['schema'].merge('description' => p['description'], 'example' => p['example']), p['required']] }, depth: 0 } %>
+    <% else %>
+      <p class="api-muted">This endpoint takes no parameters.</p>
+    <% end %>
+
+    <h2 class="api-h2">Responses</h2>
+    <div class="api-status-list">
+      <% op['responses'].each do |code, response| %>
+        <div class="api-status-row">
+          <span class="api-status api-status-<%= code[0] %>xx"><%= code %></span>
+          <span><%= openapi_md(response['description']) %></span>
+        </div>
+      <% end %>
+    </div>
+
+    <h3 class="api-h3"><span class="api-status api-status-2xx">200</span> response body</h3>
+    <% if fields.any? %>
+      <%= partial 'api/fields', locals: { fields: fields, depth: 0 } %>
+    <% else %>
+      <ul class="api-fields">
+        <li class="api-field">
+          <div class="api-field-head">
+            <code class="api-field-name">[ ]</code>
+            <span class="api-pill"><%= openapi_type(schema) %></span>
+          </div>
+          <p class="api-field-desc"><%= openapi_md(schema['items']['description']) %></p>
+          <p class="api-field-meta"><strong>example:</strong> <code>dbt-labs/dbt_utils</code></p>
+        </li>
+      </ul>
+    <% end %>
+
+    </div>
+
+    <aside class="api-split-code">
+    <h3 class="api-h3">Example request</h3>
+    <div class="api-code" data-tabs>
+      <div class="api-code-tabs" role="tablist">
+        <% snippets.keys.each_with_index do |lang, i| %>
+          <button type="button" role="tab" class="<%= 'is-active' if i.zero? %>" data-tab="<%= i %>"><%= lang %></button>
+        <% end %>
+      </div>
+      <div class="api-code-url">
+        <span class="api-badge api-badge-<%= operation['method'].downcase %>"><%= operation['method'] %></span>
+        <code><%= full_url %></code>
+        <button type="button" class="api-copy" data-copy="<%= full_url %>" aria-label="Copy URL">Copy</button>
+      </div>
+      <% snippets.values.each_with_index do |code, i| %>
+        <div class="api-code-panel" data-panel="<%= i %>" <%= 'hidden' unless i.zero? %>>
+          <button type="button" class="api-copy" data-copy-panel aria-label="Copy snippet">Copy</button>
+          <pre><code><%= ERB::Util.html_escape(code) %></code></pre>
+        </div>
+      <% end %>
+    </div>
+
+    <h3 class="api-h3">Example response</h3>
+    <div class="api-code">
+      <div class="api-code-url">
+        <span class="api-status api-status-2xx">200</span>
+        <code><%= example_note %></code>
+        <button type="button" class="api-copy" data-copy-panel aria-label="Copy example">Copy</button>
+      </div>
+      <div class="api-code-panel">
+        <pre class="api-code-json"><code class="json"><%= ERB::Util.html_escape(pretty_json(example)) %></code></pre>
+      </div>
+    </div>
+    </aside>
+  </article>
+</main>
+
+<%= partial 'api/scripts' %>

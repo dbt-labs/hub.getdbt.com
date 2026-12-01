@@ -723,3 +723,479 @@ img { display: inline; }
         font-size: 12px;
     }
 }
+
+// ======================
+// API reference pages (/api)
+// ======================
+$api-code-bg:   #1f2328;
+$api-code-line: #30363d;
+$api-code-text: #e6edf3;
+$api-code-dim:  #8b949e;
+
+.api-docs {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 80px 16px 0; // clears the absolutely positioned site nav
+    background: #fff;
+
+    code {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 13px;
+        color: $v2c-color-text;
+        background: $v2c-color-bg-block;
+        border-radius: 4px;
+        padding: 1px 5px;
+    }
+
+    @media (max-width: 860px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+// Sidebar
+.api-sidebar {
+    border-right: 1px solid $v2c-color-border-light;
+    padding: 28px 16px 28px 0;
+
+    @media (min-width: 861px) {
+        position: sticky;
+        top: 0;
+        align-self: start;
+        max-height: 100vh;
+        overflow-y: auto;
+    }
+
+    @media (max-width: 860px) {
+        border-right: none;
+        border-bottom: 1px solid $v2c-color-border-light;
+        padding: 12px 0;
+    }
+
+    ul { list-style: none; margin: 0; padding: 0; }
+    li { margin: 0; }
+
+    a {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 6px;
+        font-size: 14px;
+        line-height: 1.35;
+        color: $v2c-color-text;
+
+        &:hover { background: $v2c-color-bg-block; text-decoration: none; }
+        &.is-active { background: $v2c-color-purple-bg; color: $v2c-color-purple; font-weight: 600; }
+    }
+}
+
+.api-sidebar-menu > summary {
+    list-style: none;
+    cursor: default;
+    padding: 0 10px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $v2c-color-muted;
+
+    &::-webkit-details-marker { display: none; }
+
+    @media (max-width: 860px) {
+        cursor: pointer;
+        padding-bottom: 0;
+        &::after { content: ' ▾'; }
+    }
+}
+
+.api-sidebar-menu[open] > summary { @media (max-width: 860px) { padding-bottom: 8px; } }
+
+.api-sidebar-group {
+    margin: 10px 0 !important;
+
+    ul { padding-left: 8px; border-left: 1px solid $v2c-color-border-light; margin-left: 10px; }
+}
+
+.api-sidebar-heading {
+    display: block;
+    padding: 4px 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1c1a19;
+}
+
+.api-sidebar-hint { font-size: 11px; color: $v2c-color-muted; }
+
+// Badges and pills
+.api-badge {
+    flex-shrink: 0;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    border-radius: 4px;
+    padding: 4px 6px;
+}
+
+.api-badge-get { color: #116329; background: #dafbe1; }
+
+.api-pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    color: $v2c-color-text;
+    background: #eaeef2;
+    border-radius: 4px;
+    padding: 2px 7px;
+}
+
+.api-pill-required { color: #9a6700; background: #fff1d6; }
+
+.api-status {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 4px;
+    padding: 2px 6px;
+}
+
+.api-status-2xx { color: #116329; background: #dafbe1; }
+.api-status-4xx { color: #a40e26; background: #ffebe9; }
+
+// Content column
+.api-content {
+    min-width: 0;
+    max-width: 760px;
+    padding: 32px 0 56px 40px;
+    color: $v2c-color-text;
+
+    @media (max-width: 860px) { padding: 24px 0 40px; }
+
+    p, li { font-size: 15px; line-height: 1.6; }
+    a { color: $v2c-color-link; }
+}
+
+.api-eyebrow {
+    margin: 0 0 4px;
+    font-size: 13px !important;
+    font-weight: 600;
+    color: $v2c-color-muted;
+}
+
+.api-title {
+    font-size: 30px;
+    line-height: 1.2;
+    margin: 0 0 14px;
+    color: #1c1a19;
+}
+
+.api-h2 {
+    font-size: 22px;
+    margin: 40px 0 14px;
+    padding-top: 24px;
+    border-top: 1px solid $v2c-color-border-light;
+    color: #1c1a19;
+}
+
+.api-h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    margin: 24px 0 10px;
+    color: #1c1a19;
+}
+
+.api-muted { color: $v2c-color-muted; }
+
+.api-bullets { padding-left: 20px; margin: 0 0 16px; }
+p + .api-bullets { margin-top: -22px; } // the theme gives every p a 32px bottom margin
+
+.api-callout {
+    margin: 20px 0;
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    background: $v2c-color-bg-block;
+    border: 1px solid $v2c-color-border-light;
+    border-left: 3px solid $v2c-color-purple;
+    border-radius: 6px;
+}
+
+.api-urlbar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 8px 8px 12px;
+    border: 1px solid $v2c-color-border;
+    border-radius: 6px;
+
+    code { background: none !important; padding: 0 !important; font-size: 14px !important; overflow-wrap: anywhere; }
+    .api-copy { margin-left: auto; color: $v2c-color-text; border-color: $v2c-color-border; background: #fff; }
+}
+
+.api-resource-table {
+    width: 100%;
+    font-size: 14px;
+    border-collapse: collapse;
+    border: 1px solid $v2c-color-border-light;
+
+    th {
+        text-align: left;
+        padding: 9px 12px;
+        font-size: 12px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: $v2c-color-muted;
+        background: $v2c-color-bg-block;
+    }
+
+    td { padding: 10px 12px; border-top: 1px solid $v2c-color-border-light; vertical-align: middle; }
+
+    a { display: inline-flex; align-items: center; gap: 8px; }
+    code { overflow-wrap: anywhere; }
+}
+
+// Field lists
+.api-fields {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.api-field {
+    padding: 12px 0;
+    border-top: 1px solid $v2c-color-border-light;
+
+    &:last-child { border-bottom: 1px solid $v2c-color-border-light; }
+}
+
+.api-field-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.api-field-name {
+    background: none !important;
+    padding: 0 !important;
+    font-weight: 600;
+    color: #1c1a19 !important;
+}
+
+.api-field-desc { margin: 6px 0 0; font-size: 14px !important; }
+
+.api-field-meta {
+    margin: 6px 0 0;
+    font-size: 13px !important;
+
+    code { overflow-wrap: anywhere; }
+}
+
+.api-children {
+    margin-top: 10px;
+
+    > summary {
+        display: inline-block;
+        cursor: pointer;
+        list-style: none;
+        font-size: 13px;
+        color: $v2c-color-text;
+        border: 1px solid $v2c-color-border;
+        border-radius: 999px;
+        padding: 3px 12px;
+
+        &::-webkit-details-marker { display: none; }
+        &:hover { border-color: $v2c-color-muted; }
+        code { background: none; padding: 0; font-size: 12px; }
+    }
+
+    .api-children-hide { display: none; }
+    &[open] > summary .api-children-hide { display: inline; }
+    &[open] > summary .api-children-show { display: none; }
+
+    > .api-fields {
+        margin: 10px 0 0 4px;
+        padding-left: 16px;
+        border-left: 2px solid $v2c-color-border-light;
+
+        .api-field:last-child { border-bottom: none; }
+    }
+}
+
+// Code panels
+.api-code {
+    margin: 24px 0;
+    background: $api-code-bg;
+    border-radius: 8px;
+    overflow: hidden;
+    color: $api-code-text;
+
+    code { color: inherit; background: none; padding: 0; }
+}
+
+.api-code-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 8px 10px 0;
+    border-bottom: 1px solid $api-code-line;
+    overflow-x: auto;
+
+    button {
+        padding: 8px 10px;
+        font-size: 13px;
+        font-weight: 600;
+        color: $api-code-dim;
+        background: none;
+        border: none;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+
+        &:hover { color: $api-code-text; }
+        &.is-active { color: #fff; border-bottom-color: $v2c-color-link; }
+    }
+}
+
+.api-code-url {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 12px 0;
+    padding: 8px 8px 8px 10px;
+    border: 1px solid $api-code-line;
+    border-radius: 6px;
+
+    code { font-size: 13px !important; overflow-wrap: anywhere; min-width: 0; }
+    .api-copy { margin-left: auto; }
+}
+
+
+.api-code-panel {
+    position: relative;
+    padding: 4px 12px 12px;
+
+    > .api-copy { position: absolute; top: 12px; right: 20px; }
+
+    pre {
+        margin: 0;
+        padding: 12px 64px 4px 10px;
+        font-size: 13px;
+        line-height: 1.6;
+        color: $api-code-text;
+        background: none;
+        border: none;
+        white-space: pre !important;
+        word-wrap: normal !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+        resize: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+    }
+}
+
+.api-code-json {
+    max-height: 480px;
+    overflow-y: auto !important;
+    padding-right: 10px !important;
+
+    // github-dark style tokens for highlight.js
+    .hljs { background: none; color: $api-code-text; }
+    .hljs-attr { color: #79c0ff; }
+    .hljs-string { color: #a5d6ff; }
+    .hljs-number, .hljs-literal { color: #ffa657; }
+}
+
+.api-copy {
+    flex-shrink: 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: $api-code-dim;
+    background: transparent;
+    border: 1px solid $api-code-line;
+    border-radius: 5px;
+    padding: 3px 9px;
+    cursor: pointer;
+
+    &:hover { color: #fff; border-color: $api-code-dim; }
+}
+
+.api-download-callout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin: 8px 0 20px;
+
+    a { font-weight: 600; }
+    a::after { content: ' ↓'; }
+}
+
+.api-field .api-urlbar { border: none; padding: 0; }
+
+.api-endpoint { margin: 4px 0 8px; background: #f6f8fa; }
+.api-path-param { color: #0969da; font-weight: 600; }
+
+// Responses
+.api-status-list {
+    border: 1px solid $v2c-color-border-light;
+    border-radius: 6px;
+}
+
+.api-status-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    font-size: 14px;
+
+    & + & { border-top: 1px solid $v2c-color-border-light; }
+}
+
+.navigation-link {
+    white-space: nowrap;
+
+    > a { display: inline-block; vertical-align: middle; }
+}
+
+.navigation-link .nav-api-link {
+    margin-right: 24px;
+    font-weight: 600;
+    color: #1c1a19;
+
+    &:hover { color: $v2c-color-link; text-decoration: none; }
+}
+
+// Endpoint pages: field docs on the left, examples pinned on the right
+.api-docs-wide { max-width: 1480px; }
+
+.api-split {
+    max-width: none;
+
+    @media (min-width: 1200px) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 520px);
+        gap: 40px;
+        align-items: start;
+    }
+}
+
+.api-split-main { min-width: 0; }
+
+.api-split-code {
+    min-width: 0;
+
+    @media (min-width: 1200px) {
+        position: sticky;
+        top: 24px;
+        max-height: calc(100vh - 48px);
+        overflow-y: auto;
+        padding-top: 4px;
+
+        > .api-h3:first-child { margin-top: 0; }
+        .api-code { margin: 12px 0 24px; }
+        .api-code-json { max-height: calc(100vh - 420px); min-height: 200px; }
+    }
+}
