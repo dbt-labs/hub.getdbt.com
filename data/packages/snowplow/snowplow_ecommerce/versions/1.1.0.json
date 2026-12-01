@@ -1,0 +1,46 @@
+{
+    "id": "snowplow/snowplow_ecommerce/1.1.0",
+    "name": "snowplow_ecommerce",
+    "version": "1.1.0",
+    "published_at": "1970-01-01T00:00:00.000000+00:00",
+    "packages": [
+        {
+            "package": "snowplow/snowplow_utils",
+            "version": [
+                ">=1.1.0",
+                "<2.0.0"
+            ]
+        }
+    ],
+    "require_dbt_version": [
+        ">=1.10.6",
+        "<2.0.0"
+    ],
+    "works_with": [],
+    "_source": {
+        "type": "github",
+        "url": "https://github.com/snowplow/dbt-snowplow-ecommerce/tree/1.1.0/",
+        "readme": "https://raw.githubusercontent.com/snowplow/dbt-snowplow-ecommerce/1.1.0/README.md"
+    },
+    "downloads": {
+        "tarball": "https://codeload.github.com/snowplow/dbt-snowplow-ecommerce/tar.gz/1.1.0",
+        "format": "tgz",
+        "sha1": "09e2440f6a2d36fac9e765fb6bc48f627123051c",
+        "hub": {
+            "tarball": "https://public.cdn.getdbt.com/package-hub/dbt-packages/snowplow/dbt-snowplow-ecommerce/tar.gz/1.1.0",
+            "format": "tgz",
+            "sha1": "09e2440f6a2d36fac9e765fb6bc48f627123051c"
+        }
+    },
+    "fusion_compatibility": {
+        "version": "1.1.0",
+        "require_dbt_version_defined": true,
+        "require_dbt_version_compatible": false,
+        "parse_compatible": null,
+        "parse_compatibility_result": null,
+        "manually_verified_compatible": false,
+        "manually_verified_incompatible": false,
+        "download_failed": false,
+        "fusion_compatible_download": {}
+    }
+}
