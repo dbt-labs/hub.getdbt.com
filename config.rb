@@ -1,3 +1,4 @@
+require 'yaml'
 require 'open-uri'
 
 class Middleman::Util::EnhancedHash
@@ -24,6 +25,65 @@ end
 
 # Shared helper methods available to both config and templates
 module SiteHelpers
+  # OpenAPI spec helpers for the /api docs page
+  def pretty_json(obj)
+    JSON.pretty_generate(JSON.parse(obj.to_json)).gsub(/\[\n\s*\]/, '[]').gsub(/\{\n\s*\}/, '{}')
+  end
+
+  def openapi_spec
+    @openapi_spec ||= YAML.load_file(File.join(__dir__, 'source/api/v1/openapi.yaml'))
+  end
+
+  def openapi_resolve(schema)
+    return schema unless schema.is_a?(Hash) && schema['$ref']
+    openapi_resolve(schema['$ref'].split('/')[1..].reduce(openapi_spec) { |node, key| node[key] })
+  end
+
+  def openapi_type(schema)
+    return schema['$ref'].split('/').last if schema['$ref']
+    return 'empty object' if schema['maxProperties'] == 0
+    variants = schema['oneOf'] || schema['anyOf']
+    return variants.map { |s| openapi_type(s) }.uniq.join(' | ') if variants
+    return schema['allOf'].map { |s| openapi_type(s) }.first if schema['allOf']
+    types = Array(schema['type'])
+    types.map { |t| t == 'array' ? "#{openapi_type(schema['items'] || {})}[]" : t }.join(' | ').then { |t| t.empty? ? 'any' : t }
+  end
+
+  def openapi_md(text)
+    ERB::Util.html_escape(text.to_s.strip).gsub(/`([^`]+)`/, '<code>\\1</code>')
+  end
+
+  def openapi_type_label(schema)
+    return "map of #{openapi_type(schema['additionalProperties'])}" if schema['additionalProperties'].is_a?(Hash)
+    openapi_type(schema)
+  end
+
+  def openapi_nested_ref(schema, field_name = nil)
+    candidates = [schema, schema['additionalProperties'], schema['items'], *schema['allOf'], *schema['anyOf'], *schema['oneOf']]
+    ref = candidates.find { |c| c.is_a?(Hash) && c['$ref'] }
+    return { 'name' => ref['$ref'].split('/').last, 'schema' => schema['allOf'] ? schema : openapi_resolve(ref) } if ref
+    inline = [schema, schema['items']].find { |c| c.is_a?(Hash) && c['properties'] }
+    inline && { 'name' => field_name, 'schema' => inline }
+  end
+
+  def openapi_operations
+    @openapi_operations ||= openapi_spec['paths'].flat_map do |path, ops|
+      ops.map do |method, op|
+        params = op['parameters'] || []
+        example_path = params.reduce(path) { |p, prm| p.sub("{#{prm['name']}}", prm['example'].to_s) }
+        slug = op['operationId'].gsub(/([a-z])([A-Z])/, '\\1-\\2').downcase
+        { 'slug' => slug, 'path' => path, 'method' => method.upcase, 'op' => op, 'example_path' => example_path }
+      end
+    end
+  end
+
+  def openapi_properties(schema)
+    schema = openapi_resolve(schema)
+    props = (schema['allOf'] || [schema]).map { |s| openapi_resolve(s)['properties'] || {} }.reduce({}, :merge)
+    required = (schema['allOf'] || [schema]).flat_map { |s| openapi_resolve(s)['required'] || [] }
+    props.map { |name, prop| [name, prop, required.include?(name)] }
+  end
+
   def strip_leading_v(version)
     version.start_with?("v") ? version[1..-1] : version
   end
@@ -153,6 +213,13 @@ set :package_index, combine_packages(@app.data.packages)
 
 after_configuration do
 
+  openapi_operations.each do |operation|
+    proxy "/api/#{operation['slug']}/index.html",
+          '/api/endpoint.template.html',
+          :layout => 'layout',
+          :locals => { :operation => operation }
+  end
+
   proxy "/api/v1/packages.json",
         '/api/v1/raw.json',
         :content_type => 'application/json',
@@ -219,6 +286,7 @@ ignore '/package.template.html.erb'
 ignore '/author.template.html.erb'
 ignore '/api/v1/package.template.json.erb'
 ignore '/api/v1/raw.json.erb'
+ignore '/api/endpoint.template.html.erb'
 
 activate :livereload
 

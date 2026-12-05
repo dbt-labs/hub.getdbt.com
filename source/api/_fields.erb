@@ -1,0 +1,24 @@
+<ul class="api-fields">
+  <% fields.each do |name, prop, required| %>
+    <% nested = depth < 6 ? openapi_nested_ref(prop, name) : nil %>
+    <% nested_fields = nested ? openapi_properties(nested['schema']) : [] %>
+    <li class="api-field">
+      <div class="api-field-head">
+        <code class="api-field-name"><%= name %></code>
+        <span class="api-pill"><%= openapi_type_label(prop) %></span>
+        <% if required %><span class="api-pill api-pill-required">required</span><% end %>
+      </div>
+      <% description = prop['description'] || (nested && nested['schema']['description']) %>
+      <% if description %><p class="api-field-desc"><%= openapi_md(description) %></p><% end %>
+      <% unless prop['example'].nil? %>
+        <p class="api-field-meta"><strong>example:</strong> <code><%= ERB::Util.html_escape(prop['example'].is_a?(String) ? prop['example'] : prop['example'].to_json) %></code></p>
+      <% end %>
+      <% if nested_fields.any? %>
+        <details class="api-children">
+          <summary><span class="api-children-show">Show</span><span class="api-children-hide">Hide</span> <code><%= nested['name'] %></code> attributes</summary>
+          <%= partial 'api/fields', locals: { fields: nested_fields, depth: depth + 1 } %>
+        </details>
+      <% end %>
+    </li>
+  <% end %>
+</ul>

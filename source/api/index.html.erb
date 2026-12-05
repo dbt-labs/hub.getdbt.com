@@ -1,0 +1,38 @@
+<% spec = openapi_spec %>
+<header class="header">
+  <%= partial "nav" %>
+</header>
+
+<main class="main api-docs">
+  <%= partial 'api/sidebar', locals: { current: 'overview' } %>
+
+  <article class="api-content">
+    <h1 class="api-title">Package Hub API reference</h1>
+    <p><%= openapi_md(spec['info']['summary']) %> The reference is generated from our <a href="/api/openapi-definition/">OpenAPI definition</a>. Use it to:</p>
+    <ul class="api-bullets">
+      <li>Explore response fields, data types, and examples.</li>
+      <li>Copy request snippets in curl, Python, and JavaScript.</li>
+      <li>See real responses from the Hub's own data.</li>
+    </ul>
+
+    <div class="api-callout">
+      All endpoints are read-only <code>GET</code> requests to static JSON files. No API key is needed. The files are regenerated each time the site is deployed. The structure is unlikely to change, but it is not guaranteed.
+    </div>
+
+    <h2 class="api-h2">Available endpoints</h2>
+    <table class="api-resource-table">
+      <thead><tr><th>Endpoint</th><th>Description</th></tr></thead>
+      <tbody>
+        <% openapi_operations.each do |operation| %>
+          <tr>
+            <td><a href="/api/<%= operation['slug'] %>/"><span class="api-badge api-badge-<%= operation['method'].downcase %>"><%= operation['method'] %></span> <code><%= spec['servers'].first['url'] %><%= operation['path'] %></code></a></td>
+            <td><%= operation['op']['summary'] %>.</td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+
+  </article>
+</main>
+
+<%= partial 'api/scripts' %>
