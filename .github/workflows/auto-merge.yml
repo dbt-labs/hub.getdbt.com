@@ -57,7 +57,7 @@ jobs:
           else
             echo "eligible=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Generate a token for the dbt-labs-hub-automation app
+      - name: Generate a token for dbt-labs-hub-automation app
         if: steps.check.outputs.eligible != 'true'
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token@v3.4.0
@@ -78,7 +78,7 @@ jobs:
     if: github.event_name == 'pull_request' && needs.eligibility.outputs.eligible == 'true'
     runs-on: ubuntu-latest
     steps:
-      - name: Generate a token for the dbt-labs-hub-automation app
+      - name: Generate a token for dbt-labs-hub-automation app
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token@v3.4.0
         with:
@@ -100,7 +100,7 @@ jobs:
       && needs.eligibility.outputs.eligible != 'false'
     runs-on: ubuntu-latest
     steps:
-      - name: Generate a token for the dbt-labs-hub-automation app
+      - name: Generate a token for dbt-labs-hub-automation app
         id: app-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token@v3.4.0
         with:
