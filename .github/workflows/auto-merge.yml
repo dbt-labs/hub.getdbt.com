@@ -63,7 +63,7 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token@v3.4.0
         with:
           app-id: ${{ secrets.HUB_APP_ID }}
-          private-key: ${{ secrets.HUB_APP_SECRET }}
+          private-key: ${{ secrets.HUB_APP_KEY }}
       # a pull request may have been labelled before the offending commit
       # landed, so the label is taken back rather than merely withheld
       - name: Withdraw the automerge label
@@ -83,7 +83,7 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token@v3.4.0
         with:
           app-id: ${{ secrets.HUB_APP_ID }}
-          private-key: ${{ secrets.HUB_APP_SECRET }}
+          private-key: ${{ secrets.HUB_APP_KEY }}
       - name: Auto-label
         uses: actions/labeler@ac9175f8a1f3625fd0d4fb234536d26811351594 # actions/labeler@v4
         with:
@@ -105,7 +105,7 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token@v3.4.0
         with:
           app-id: ${{ secrets.HUB_APP_ID }}
-          private-key: ${{ secrets.HUB_APP_SECRET }}
+          private-key: ${{ secrets.HUB_APP_KEY }}
       - name: Auto-merge
         uses: pascalgn/automerge-action@22948e0bc22f0aa673800da838595a3e7347e584 # pascalgn/automerge-action@v0.15.6
         env:
