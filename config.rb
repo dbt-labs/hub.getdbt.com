@@ -79,6 +79,13 @@ module SiteHelpers
     true
   end
 
+  def require_dbt_version_html(version)
+    rdv = version.require_dbt_version
+    rdv = [rdv] if rdv.is_a?(String)
+    return "Not defined" unless rdv.is_a?(Array) && rdv.any? { |r| !r.to_s.strip.empty? }
+    "<code>#{ERB::Util.html_escape(rdv.join(', '))}</code>"
+  end
+
   def is_require_dbt_version_v2_compatible(requirements)
     return false if requirements.nil?
     return false if requirements.is_a?(Array) && requirements.empty?
