@@ -1,5 +1,7 @@
 ## hub.getdbt.com
 
+Base test
+
 Package Hub for [dbt](https://www.getdbt.com).
 
 ## Adding a new package
