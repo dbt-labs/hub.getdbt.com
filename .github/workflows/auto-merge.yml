@@ -65,6 +65,7 @@ jobs:
         with:
           app-id: ${{ secrets.HUB_APP_ID }}
           private-key: ${{ secrets.HUB_APP_KEY }}
+          permission-pull-requests: write
       # a pull request may have been labelled before the offending commit
       # landed, so the label is taken back rather than merely withheld
       - name: Withdraw the automerge label
@@ -85,6 +86,8 @@ jobs:
         with:
           app-id: ${{ secrets.HUB_APP_ID }}
           private-key: ${{ secrets.HUB_APP_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
       - name: Auto-label
         uses: actions/labeler@ac9175f8a1f3625fd0d4fb234536d26811351594 # actions/labeler@v4
         with:
@@ -107,6 +110,8 @@ jobs:
         with:
           app-id: ${{ secrets.HUB_APP_ID }}
           private-key: ${{ secrets.HUB_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Auto-merge
         uses: pascalgn/automerge-action@22948e0bc22f0aa673800da838595a3e7347e584 # pascalgn/automerge-action@v0.15.6
         env:
