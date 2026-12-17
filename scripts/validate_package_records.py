@@ -42,6 +42,11 @@ TARBALL_HOSTS = {
     "public.cdn.getdbt.com": 2,  # /package-hub/dbt-packages/<org>/<repo>/...
 }
 
+# one dbt version range, such as ">=1.3.0" or "<2.0.0"
+VERSION_SPEC = re.compile(
+    r"^\s*(>=|<=|>|<|==|=|!=|~=)?\s*v?\d+(\.\d+){0,2}[0-9A-Za-z.+\-]*\s*$"
+)
+
 # the single-character escapes git uses inside a quoted path name
 GIT_ESCAPES = {
     "a": 7,
@@ -94,6 +99,18 @@ def check_urls(record: dict, namespace: str, where: str, warnings: list) -> None
     # byte for byte, so a mismatch is worth surfacing rather than refusing.
     if mirror and mirror.get("sha1") != downloads.get("sha1"):
         warnings.append(f"{where}: the hub mirror's sha1 differs from the tarball's")
+
+
+def check_require_dbt_version(record: dict, where: str) -> None:
+    """require_dbt_version must be absent, a version range, or a list of them"""
+    value = record.get("require_dbt_version")
+    if value is None:
+        return
+    items = [value] if isinstance(value, str) else value
+    if not isinstance(items, list) or not all(
+        isinstance(item, str) and VERSION_SPEC.match(item) for item in items
+    ):
+        raise Violation(f"{where}: invalid require_dbt_version: {value!r}")
 
 
 def split_record_path(path: str) -> tuple[str, str, str]:
@@ -159,6 +176,7 @@ def check_record(path: str, repo_root: Path, warnings: list) -> None:
                 f"{path}: record id {record.get('id')!r} should be {expected_id!r}"
             )
         check_urls(record, namespace, path, warnings)
+        check_require_dbt_version(record, path)
     else:
         if record.get("namespace") != namespace:
             raise Violation(
