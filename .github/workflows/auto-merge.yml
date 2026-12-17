@@ -7,7 +7,8 @@ on:
   check_suite:
     types: [ completed ]
 
-permissions: write-all
+permissions:
+  contents: read
 
 
 jobs:
@@ -57,12 +58,20 @@ jobs:
           else
             echo "eligible=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Generate a token for dbt-labs-hub-automation app
+        if: steps.check.outputs.eligible != 'true'
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token@v3.4.0
+        with:
+          app-id: ${{ secrets.HUB_APP_ID }}
+          private-key: ${{ secrets.HUB_APP_KEY }}
+          permission-pull-requests: write
       # a pull request may have been labelled before the offending commit
       # landed, so the label is taken back rather than merely withheld
       - name: Withdraw the automerge label
         if: steps.check.outputs.eligible != 'true'
         env:
-          GH_TOKEN: ${{ secrets.AUTOMERGE_PAT }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           gh pr edit ${{ github.event.pull_request.number }} \
             --repo ${{ github.repository }} --remove-label automerge || true
@@ -71,10 +80,18 @@ jobs:
     if: github.event_name == 'pull_request' && needs.eligibility.outputs.eligible == 'true'
     runs-on: ubuntu-latest
     steps:
+      - name: Generate a token for dbt-labs-hub-automation app
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token@v3.4.0
+        with:
+          app-id: ${{ secrets.HUB_APP_ID }}
+          private-key: ${{ secrets.HUB_APP_KEY }}
+          permission-contents: read
+          permission-pull-requests: write
       - name: Auto-label
         uses: actions/labeler@ac9175f8a1f3625fd0d4fb234536d26811351594 # actions/labeler@v4
         with:
-          repo-token: ${{ secrets.AUTOMERGE_PAT }}
+          repo-token: ${{ steps.app-token.outputs.token }}
   automerge:
     needs: [ eligibility, autolabel ]
     # a check_suite run does no labelling, so both jobs above are skipped
@@ -87,10 +104,18 @@ jobs:
       && needs.eligibility.outputs.eligible != 'false'
     runs-on: ubuntu-latest
     steps:
+      - name: Generate a token for dbt-labs-hub-automation app
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # actions/create-github-app-token@v3.4.0
+        with:
+          app-id: ${{ secrets.HUB_APP_ID }}
+          private-key: ${{ secrets.HUB_APP_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
       - name: Auto-merge
         uses: pascalgn/automerge-action@22948e0bc22f0aa673800da838595a3e7347e584 # pascalgn/automerge-action@v0.15.6
         env:
-          GITHUB_TOKEN: ${{ secrets.AUTOMERGE_PAT }}
+          GITHUB_TOKEN: ${{ steps.app-token.outputs.token }}
           MERGE_LABELS: "automerge,!work in progress,!ready for review"
           MERGE_REMOVE_LABELS: "automerge"
           LOG: DEBUG
