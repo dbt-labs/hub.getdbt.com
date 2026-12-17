@@ -43,6 +43,7 @@ TARBALL_HOSTS = {
 }
 
 # one dbt version range, such as ">=1.3.0" or "<2.0.0"
+# Keep in sync with `VERSION_SPEC` in https://github.com/dbt-labs/hubcap/blob/main/hubcap/package.py
 VERSION_SPEC = re.compile(
     r"^\s*(>=|<=|>|<|==|=|!=|~=)?\s*v?\d+(\.\d+){0,2}[0-9A-Za-z.+\-]*\s*$"
 )
