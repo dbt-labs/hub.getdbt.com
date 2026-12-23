@@ -723,3 +723,18 @@ img { display: inline; }
         font-size: 12px;
     }
 }
+
+// Site nav API link
+.navigation-link {
+    white-space: nowrap;
+
+    > a { display: inline-block; vertical-align: middle; }
+}
+
+.navigation-link .nav-api-link {
+    margin-right: 24px;
+    font-weight: 600;
+    color: #1c1a19;
+
+    &:hover { color: $v2c-color-link; text-decoration: none; }
+}

@@ -1,0 +1,341 @@
+openapi: 3.1.0
+info:
+  title: dbt Package Hub API
+  version: v1
+  summary: Read-only JSON data behind hub.getdbt.com.
+  description: |
+    The dbt Package Hub publishes its package index as static JSON files. The
+    endpoints are read-only, need no authentication, and are regenerated each
+    time the site is deployed.
+
+    The structure is unlikely to change, but it is not guaranteed.
+servers:
+  - url: https://hub.getdbt.com/api/v1
+tags:
+  - name: Packages
+paths:
+  /index.json:
+    get:
+      tags: [Packages]
+      operationId: listPackages
+      summary: List all packages
+      description: |
+        Returns every package on the Hub as `namespace/package`, including
+        packages that are hidden from the homepage or that have been renamed.
+      responses:
+        '200':
+          description: An array of package names.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+                  pattern: '^[^/]+/[^/]+$'
+                  description: |
+                    One package, as `namespace/package`. The part before the `/`
+                    is the `namespace` and the part after it is the `package`
+                    path parameter for `GET /{namespace}/{package}.json`.
+              example:
+                - dbt-labs/dbt_utils
+                - dbt-labs/codegen
+                - fivetran/fivetran_utils
+                - fivetran/fivetran_log
+  /{namespace}/{package}.json:
+    get:
+      tags: [Packages]
+      operationId: getPackage
+      summary: Get a package and all of its versions
+      description: |
+        Returns a package's metadata and every published version, keyed by
+        version number.
+      parameters:
+        - name: namespace
+          in: path
+          required: true
+          description: |
+            The package's namespace, usually the GitHub organization or user
+            that owns it. It is the part before the `/` in each name returned
+            by `GET /index.json`.
+          schema:
+            type: string
+          example: dbt-labs
+        - name: package
+          in: path
+          required: true
+          description: |
+            The package name. It is the part after the `/` in each name
+            returned by `GET /index.json`.
+          schema:
+            type: string
+          example: dbt_utils
+      responses:
+        '200':
+          description: The package and all of its versions.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Package'
+        '404':
+          description: No package with this namespace and package name exists on the Hub.
+components:
+  schemas:
+    Package:
+      type: object
+      required: [name, namespace, description, latest, assets, versions]
+      properties:
+        name:
+          type: string
+          description: The package name.
+          example: dbt_utils
+        namespace:
+          type: string
+          description: The GitHub organization or user that owns the package.
+          example: dbt-labs
+        description:
+          type: string
+          description: |
+            A short description of the package. Packages without their own
+            description show the default `dbt models for <package>`.
+          example: dbt models for dbt-utils
+        latest:
+          type: string
+          description: The newest published version number. Always a key in `versions`.
+          example: 1.4.1
+        assets:
+          type: object
+          description: Display assets for the package's Hub page.
+          properties:
+            logo:
+              type: string
+              description: Logo path, relative to the site root. Packages without a custom logo use `logos/placeholder.svg`.
+              example: logos/placeholder.svg
+        redirectname:
+          type: string
+          description: |
+            Only present when the package has been renamed or replaced. The new
+            package name. Use it with `redirectnamespace`, or with `namespace`
+            when `redirectnamespace` is absent.
+          example: microsoft_ads
+        redirectnamespace:
+          type: string
+          description: Only present when the package has moved to a new namespace. The new namespace.
+          example: sigmacomputing
+        versions:
+          type: object
+          description: Every published version, keyed by version number (without a leading `v`).
+          additionalProperties:
+            $ref: '#/components/schemas/PackageVersion'
+    PackageVersion:
+      type: object
+      required: [id, name, version, published_at, packages, works_with, _source, downloads]
+      properties:
+        id:
+          type: string
+          description: |
+            `namespace/package/tag`, where `tag` is the git tag the version was
+            published from. The tag often has a leading `v` (`v1.4.1`) even
+            though `version` never does.
+          example: dbt-labs/dbt_utils/1.4.1
+        name:
+          type: string
+          description: The package name. Same as the package-level `name`.
+          example: dbt_utils
+        version:
+          type: string
+          description: The version number, without a leading `v`. Same as this version's key in `versions`.
+          example: 1.4.1
+        published_at:
+          type: string
+          format: date-time
+          description: |
+            When the version was published. Many versions, especially older
+            ones, show the placeholder `1970-01-01T00:00:00.000000+00:00`
+            when no publish date is available.
+          example: '1970-01-01T00:00:00.000000+00:00'
+        packages:
+          type: array
+          description: The packages this version depends on, from its `packages.yml`. Empty when it has none.
+          items:
+            $ref: '#/components/schemas/Dependency'
+        require_dbt_version:
+          description: |
+            The dbt versions this package version supports, as one range or a
+            list of ranges. Missing, or an empty list, when the package doesn't
+            declare one.
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+            - type: 'null'
+          example: ['>=1.3.0', '<3.0.0']
+        works_with:
+          type: array
+          items: {}
+          description: Reserved for future use. Expect an empty list.
+          example: []
+        _source:
+          type: object
+          description: Where this version's source code and README live.
+          properties:
+            type:
+              type: string
+              description: The source host, for example `github`.
+              example: github
+            url:
+              type: string
+              format: uri
+              description: The repository at this version's git tag.
+              example: https://github.com/dbt-labs/dbt-utils/tree/1.4.1/
+            readme:
+              type: string
+              format: uri
+              description: The raw README file at this version's git tag.
+              example: https://raw.githubusercontent.com/dbt-labs/dbt-utils/1.4.1/README.md
+        downloads:
+          description: The tarball dbt downloads when installing this version.
+          allOf:
+            - $ref: '#/components/schemas/Download'
+            - type: object
+              properties:
+                hub:
+                  $ref: '#/components/schemas/Download'
+                  description: A copy of the tarball hosted on dbt Labs' CDN (`public.cdn.getdbt.com`). May be missing for some versions.
+        fusion_compatibility:
+          description: Results of checking this version against the dbt Fusion engine.
+          $ref: '#/components/schemas/FusionCompatibility'
+    Dependency:
+      type: object
+      description: |
+        One entry from a version's `packages.yml`. Hub packages have `package`
+        and `version`; git packages have `git` and usually `revision`. Only the
+        keys the package author wrote are present.
+      properties:
+        package:
+          type: string
+          description: A Hub package, as `namespace/package`.
+          example: dbt-labs/dbt_utils
+        version:
+          description: The version or version range required, as one string or a list of ranges.
+          oneOf:
+            - type: string
+            - type: array
+              items:
+                type: string
+          example: ['>=1.0.0', '<2.0.0']
+        install_prerelease:
+          type: boolean
+          description: Whether prerelease versions of the Hub package may be installed.
+        git:
+          type: string
+          format: uri
+          description: The git repository URL of a git package.
+          example: https://github.com/dbt-labs/dbt-utils.git
+        revision:
+          type: string
+          description: The git branch, tag, or commit to install. Missing when the author didn't pin one.
+          example: 1.4.1
+        warn-unpinned:
+          type: boolean
+          description: Whether dbt warns that the git package isn't pinned to a fixed revision.
+    Download:
+      type: object
+      required: [tarball, format, sha1]
+      properties:
+        tarball:
+          type: string
+          format: uri
+          description: URL of the package archive.
+          example: https://codeload.github.com/dbt-labs/dbt-utils/tar.gz/1.4.1
+        format:
+          type: string
+          description: The archive format, for example `tgz`.
+          example: tgz
+        sha1:
+          type: string
+          description: SHA-1 checksum of the archive.
+          example: f68fc0a39f37414ac87e5bfbb23b12092a03896f
+    FusionCompatibility:
+      type: ['object', 'null']
+      description: |
+        Results of checking this version against the dbt Fusion engine.
+        Missing for versions that haven't been checked. A field is null when
+        that check didn't run.
+      properties:
+        version:
+          type: string
+          description: The version that was checked. Matches either `version` or the git tag in `id`.
+          example: 1.4.1
+        require_dbt_version_defined:
+          type: ['boolean', 'null']
+          description: Whether this version declares `require_dbt_version`.
+        require_dbt_version_compatible:
+          type: ['boolean', 'null']
+          description: Whether `require_dbt_version` allows dbt 2.0.0. Null when no range is declared.
+        parse_compatible:
+          type: ['boolean', 'null']
+          description: Whether the package parses without errors under Fusion. Null when the parse didn't run.
+        parse_compatibility_result:
+          type: ['object', 'null']
+          description: Details of the Fusion parse. Null when the parse didn't run.
+          properties:
+            parse_exit_code:
+              type: integer
+              description: '`0` when the parse succeeded, `1` when it failed.'
+              example: 0
+            total_errors:
+              type: integer
+              description: Number of parse errors reported. May not match the number of items in `errors`, so treat `errors` as a sample.
+              example: 0
+            total_warnings:
+              type: integer
+              description: Number of parse warnings reported.
+              example: 0
+            errors:
+              type: array
+              description: Parse errors. Empty when the parse succeeded.
+              items:
+                type: object
+                properties:
+                  body:
+                    type: string
+                    description: The error message.
+                    example: "'data-paths' cannot be specified in dbt_project.yml"
+                  error_code:
+                    type: integer
+                    description: The Fusion error code.
+                    example: 1005
+                  severity_text:
+                    type: string
+                    example: ERROR
+                  original_severity_text:
+                    type: string
+                    example: ERROR
+            warnings:
+              type: array
+              items: {}
+              description: Parse warnings. Usually empty.
+              example: []
+            fusion_version:
+              type: string
+              description: The Fusion version used for the parse.
+              example: 2.0.0-preview.193
+        manually_verified_compatible:
+          type: ['boolean', 'null']
+          description: Whether this version has been manually marked as compatible with Fusion.
+        manually_verified_incompatible:
+          type: ['boolean', 'null']
+          description: Whether this version has been manually marked as incompatible with Fusion.
+        download_failed:
+          type: ['boolean', 'null']
+          description: Whether the tarball couldn't be downloaded for the check. May be missing on some versions.
+        fusion_compatible_download:
+          description: |
+            A tarball of this version that works with Fusion, hosted on dbt
+            Labs' CDN. An empty object when none was built.
+          anyOf:
+            - $ref: '#/components/schemas/Download'
+            - type: object
+              maxProperties: 0
+            - type: 'null'

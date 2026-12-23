@@ -1,0 +1,33 @@
+name: Validate API against OpenAPI spec
+on:
+  pull_request:
+    types: [ opened, synchronize, reopened ]
+
+permissions:
+  contents: read
+
+jobs:
+  # a required check: no path filter, so it reports on every pull request
+  # rather than leaving one waiting for a status that never comes
+  validate-api-spec:
+    name: Validate API against OpenAPI spec
+    runs-on: ubuntu-24.04
+    steps:
+      # the checker runs from the pull request: auto-merged pull requests may
+      # only touch package records, so they cannot change it
+      - name: Checkout
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # actions/checkout@v4
+
+      - uses: ruby/setup-ruby@d5126b9b3579e429dd52e51e68624dda2e05be25 # ruby/setup-ruby@v1
+        with:
+          ruby-version: '2.7'
+          bundler-cache: true
+
+      - name: Build the site
+        run: bundle exec middleman build
+
+      - name: Install the checker's dependencies
+        run: pip install jsonschema==4.26.0 pyyaml==6.0.4
+
+      - name: Check every API response against the spec
+        run: python3 scripts/validate_api_spec.py --spec source/api/v1/openapi.yaml --build build

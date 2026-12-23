@@ -1,3 +1,4 @@
+require 'yaml'
 require 'open-uri'
 
 class Middleman::Util::EnhancedHash
@@ -24,6 +25,25 @@ end
 
 # Shared helper methods available to both config and templates
 module SiteHelpers
+  # OpenAPI spec helpers for llms.txt and openapi.json
+  def pretty_json(obj)
+    JSON.pretty_generate(JSON.parse(obj.to_json)).gsub(/\[\n\s*\]/, '[]').gsub(/\{\n\s*\}/, '{}')
+  end
+
+  def openapi_spec
+    @openapi_spec ||= YAML.safe_load(File.read(File.join(__dir__, 'source/api/v1/openapi.yaml')))
+  end
+
+  def openapi_operations
+    @openapi_operations ||= openapi_spec['paths'].flat_map do |path, ops|
+      ops.map do |method, op|
+        params = op['parameters'] || []
+        example_path = params.reduce(path) { |p, prm| p.sub("{#{prm['name']}}", prm['example'].to_s) }
+        { 'path' => path, 'method' => method.upcase, 'op' => op, 'example_path' => example_path }
+      end
+    end
+  end
+
   def strip_leading_v(version)
     version.start_with?("v") ? version[1..-1] : version
   end

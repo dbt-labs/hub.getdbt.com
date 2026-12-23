@@ -1,0 +1,16 @@
+<% spec = openapi_spec %><% base = spec['servers'].first['url'] %># dbt Package Hub
+
+> hub.getdbt.com is the registry of dbt packages. Its data is published as a read-only JSON API: static files that need no API key and are regenerated on every deploy.
+
+A dbt package is a dbt project (models, macros, and tests) that other dbt projects can install as a dependency. Projects list the packages they want in `packages.yml`, and `dbt deps` looks up each Hub package's versions and download location from this registry. The Hub indexes packages published from public GitHub repositories, one entry per package, with every released version.
+
+Packages are identified as `namespace/package` (for example `dbt-labs/dbt_utils`). Use the list endpoint to find valid values, then fetch a single package by namespace and package name.
+
+## API
+
+- [OpenAPI definition (JSON)](<%= base %>/openapi.json): Machine-readable description of every endpoint and response field
+- [OpenAPI definition (YAML)](<%= base %>/openapi.yaml): The same definition in YAML
+
+## Endpoints
+
+<%= openapi_operations.map { |operation| "- [#{operation['op']['summary']}](#{base + operation['example_path']}): `GET #{base + operation['path']}`" }.join("\n") %>
